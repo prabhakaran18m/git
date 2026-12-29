@@ -4,7 +4,7 @@ GitRena is a responsive web application that connects directly to the official G
 
 ## Live Demo
 
-- **Live URL:** [https://your-live-url.com](https://your-live-url.com)
+- **Live URL:** [https://git-rosy-sigma.vercel.app/]([https://your-live-url.com](https://git-rosy-sigma.vercel.app/))
 
 ## Screenshot
 
