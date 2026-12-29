@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Dev-Detective — Interactive GitHub Profile Explorer, Repository Analytics & Developer Battle Arena." />
+  <title>GitRena — GitHub Profile Explorer &amp; Battle Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+            <path d="M11 8v6"></path>
+            <path d="M8 11h6"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">GitRena</span>
+          <span class="brand-tag">GitHub Intelligence</span>
+        </div>
+      </div>
+
+      <nav class="mode-switch" role="tablist" aria-label="Application Mode">
+        <button type="button" id="tab-explore" class="mode-btn is-active" role="tab" aria-selected="true"
+          aria-controls="view-explore" data-mode="explore">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span>Explore Mode</span>
+        </button>
+        <button type="button" id="tab-battle" class="mode-btn" role="tab" aria-selected="false"
+          aria-controls="view-battle" data-mode="battle">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 17.5 3 6V3h3l11.5 11.5"></path>
+            <path d="M13 19l6-6"></path>
+            <path d="M16 16l4 4"></path>
+            <path d="M19 21l2-2"></path>
+            <path d="M14.5 6.5 18 3h3v3l-3.5 3.5"></path>
+            <path d="M5 14l4 4"></path>
+            <path d="M7 17l-3 3"></path>
+          </svg>
+          <span>Battle Mode</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <section id="view-explore" class="view-panel is-active" role="tabpanel" aria-labelledby="tab-explore">
+        <div class="section-intro">
+          <h1>GitHub Profile Explorer</h1>
+          <p>Inspect real-time developer profiles, activity metrics, and recently updated public repositories.</p>
+        </div>
+
+        <form id="explore-form" class="search-bar" novalidate>
+          <label for="explore-input" class="sr-only">GitHub username</label>
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+            </span>
+            <input type="text" id="explore-input" class="search-input" placeholder="Enter a GitHub username..."
+              autocomplete="off" spellcheck="false" aria-label="Enter a GitHub username" />
+          </div>
+          <button type="submit" id="explore-submit" class="btn-primary">
+            <span class="btn-label">Search</span>
+          </button>
+        </form>
+
+        <p id="explore-validation" class="validation-msg" role="alert" hidden></p>
+
+        <div id="explore-loading" class="state-card loading-card" role="status" aria-live="polite" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="loading-text">Searching GitHub profile...</p>
+        </div>
+        <div id="explore-error" class="state-card error-card" role="alert" hidden></div>
+        <div id="explore-results" class="explore-results" hidden>
+          <article id="profile-card" class="profile-card" aria-label="GitHub User Profile"></article>
+
+          <section class="repos-section" aria-labelledby="repos-heading">
+            <div class="repos-header">
+              <div>
+                <h2 id="repos-heading">Latest Public Repositories</h2>
+                <p class="repos-subtitle">Top 5 most recently updated repositories</p>
+              </div>
+              <span id="repos-badge" class="count-badge" hidden></span>
+            </div>
+
+
+            <div id="repos-loading" class="state-card loading-card compact" role="status" aria-live="polite" hidden>
+              <div class="spinner small" aria-hidden="true"></div>
+              <p class="loading-text">Fetching public repositories...</p>
+            </div>
+
+            <div id="repos-error" class="state-card error-card compact" role="alert" hidden></div>
+            <div id="repos-empty" class="state-card empty-card compact" hidden>
+              <p>No public repositories found.</p>
+            </div>
+
+
+            <div id="repos-list" class="repos-grid"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-battle" class="view-panel" role="tabpanel" aria-labelledby="tab-battle" hidden>
+        <div class="section-intro">
+          <h1>Battle Arena</h1>
+          <p>Compare two GitHub developers head-to-head by total stars across their public repositories.</p>
+        </div>
+
+
+        <form id="battle-form" class="battle-form" novalidate>
+          <div class="battle-inputs">
+            <div class="battle-field">
+              <label for="battle-input-1" class="field-label">Developer A</label>
+              <div class="search-input-wrap">
+                <span class="search-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </span>
+                <input type="text" id="battle-input-1" class="search-input" placeholder="First GitHub username..."
+                  autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+
+            <div class="vs-divider" aria-hidden="true">VS</div>
+
+            <div class="battle-field">
+              <label for="battle-input-2" class="field-label">Developer B</label>
+              <div class="search-input-wrap">
+                <span class="search-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </span>
+                <input type="text" id="battle-input-2" class="search-input" placeholder="Second GitHub username..."
+                  autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+          </div>
+
+          <div class="battle-actions">
+            <button type="submit" id="battle-submit" class="btn-primary">
+              <span class="btn-label">Compare Developers</span>
+            </button>
+          </div>
+        </form>
+
+        <p id="battle-validation" class="validation-msg" role="alert" hidden></p>
+
+        <div id="battle-loading" class="state-card loading-card" role="status" aria-live="polite" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="loading-text">Fetching developer profiles &amp; repository stars...</p>
+        </div>
+
+
+        <div id="battle-error" class="state-card error-card" role="alert" hidden></div>
+
+        <div id="battle-results" class="battle-results" hidden>
+          <div id="battle-summary" class="battle-summary" aria-live="polite"></div>
+          <div id="battle-arena" class="battle-arena"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
